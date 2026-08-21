@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Material Losses Pro — Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+:root{--blue:#0877bd;--cyan:#09a9df;--navy:#12324b;--bg:#f3f8fc;--line:#e2edf4;--muted:#71869a;--white:#fff;--green:#19a477;--orange:#f39b24;--red:#e25555}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,Arial,sans-serif;background:var(--bg);color:var(--navy)}
+.sidebar{position:fixed;z-index:5;left:0;top:0;bottom:0;width:250px;padding:20px 15px;color:#fff;background:linear-gradient(160deg,#045b9c,#08a8df);box-shadow:5px 0 22px #12324b18}
+.logo{padding:7px 10px 28px;font-size:23px;font-weight:800;letter-spacing:.4px}.logo small{display:block;font-size:11px;font-weight:400;opacity:.8;margin-top:5px}
+.nav button{width:100%;border:0;color:#fff;background:transparent;text-align:left;padding:13px 14px;margin:3px 0;border-radius:11px;cursor:pointer;font-size:14px}.nav button:hover,.nav button.active{background:#ffffff2b}
+.main{margin-left:250px;padding:24px;max-width:1600px}.page{display:none}.page.active{display:block}
+.header{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}.header h1{margin:0;font-size:27px}.sub{color:var(--muted);font-size:13px;margin-top:5px}
+.btn{border:0;border-radius:10px;padding:11px 16px;font-weight:700;cursor:pointer}.primary{background:var(--blue);color:#fff}.soft{background:#e9f4fa;color:var(--blue)}.danger{background:#fdecec;color:#b93636}
+.cards{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}.card{background:var(--white);border-radius:15px;padding:17px;box-shadow:0 5px 20px #12324b10}.label{font-size:10px;color:var(--muted);font-weight:700;letter-spacing:.4px}.value{font-size:25px;font-weight:800;margin:8px 0}.hint{font-size:11px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:2fr 1fr;gap:13px;margin-top:13px}.panel{background:#fff;border-radius:15px;padding:18px;box-shadow:0 5px 20px #12324b10}.panel h3{margin:0 0 14px;font-size:16px}
+.form{display:grid;grid-template-columns:repeat(4,1fr);gap:13px}.field label{display:block;font-size:12px;color:#647b8e;margin-bottom:6px}.field input,.field select{width:100%;padding:11px;border:1px solid #d5e2ea;border-radius:9px;outline:none}.field input:focus,.field select:focus{border-color:var(--cyan);box-shadow:0 0 0 3px #09a9df18}
+.reject{border-left:4px solid var(--blue);padding-left:10px}.calcgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:11px;margin-top:15px}.calc{background:#eef7fc;border-radius:11px;padding:14px}.calc b{display:block;font-size:20px;margin-top:5px}
+.actions{display:flex;gap:8px;margin-top:15px}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;font-size:11px}th,td{padding:9px;border-bottom:1px solid var(--line);white-space:nowrap;text-align:left}th{color:#647b8e}
+.barrow{margin:12px 0}.barlabel{display:flex;justify-content:space-between;font-size:12px}.bar{height:10px;border-radius:10px;background:#e7eef3;overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--blue),var(--cyan))}
+.note{padding:12px;border-radius:10px;background:#f1f8fc;font-size:12px;color:#536b7d;margin-top:12px}.filters{display:flex;gap:9px;margin-bottom:13px;flex-wrap:wrap}.filters input,.filters select{padding:9px;border:1px solid #d5e2ea;border-radius:8px}
+@media(max-width:1200px){.cards{grid-template-columns:repeat(3,1fr)}.form{grid-template-columns:repeat(2,1fr)}}@media(max-width:900px){.sidebar{width:68px}.logo{font-size:0}.nav button{font-size:0;text-align:center}.main{margin-left:68px}.grid{grid-template-columns:1fr}}@media(max-width:600px){.main{padding:12px}.cards,.form,.calcgrid{grid-template-columns:1fr}.header{display:block}.header .btn{margin-top:10px}}
+</style>
+</head>
+<body>
+<aside class="sidebar">
+<div class="logo">MATERIAL LOSS<small>Production Performance System</small></div>
+<div class="nav">
+<button class="active" onclick="go('dashboard',this)">📊 Dashboard</button>
+<button onclick="go('input',this)">➕ Input Shift</button>
+<button onclick="go('data',this)">📋 Data Shift</button>
+<button onclick="go('analysis',this)">📈 Analysis</button>
+</div>
+</aside>
+
+<main class="main">
+<section id="dashboard" class="page active">
+<div class="header"><div><h1>Material Losses Dashboard</h1><div class="sub">Monitoring produksi, bruto, finish product & reject per shift.</div></div><button class="btn primary" onclick="go('input')">＋ Input Data Shift</button></div>
+<div class="cards">
+<div class="card"><div class="label">BRUTO PRODUKSI</div><div class="value" id="dBruto">0</div><div class="hint">Input bruto / shift</div></div>
+<div class="card"><div class="label">FINISH PRODUCT</div><div class="value" id="dFinish">0</div><div class="hint">Hasil finish product</div></div>
+<div class="card"><div class="label">TOTAL REJECT AIR</div><div class="value" id="dAir">0</div><div class="hint">Reject item 1–4</div></div>
+<div class="card"><div class="label">TOTAL REJECT CAP SHIELD</div><div class="value" id="dShield">0</div><div class="hint">Reject item 5–7</div></div>
+<div class="card"><div class="label">TOTAL REJECT</div><div class="value" id="dTotal">0</div><div class="hint">Air + Cap Shield</div></div>
+<div class="card"><div class="label">REJECT / FINISH</div><div class="value" id="dRate">0.00%</div><div class="hint">Total reject ÷ Finish Product</div></div>
+</div>
+<div class="grid">
+<div class="panel"><h3>📈 Trend Reject / Shift</h3><canvas id="shiftChart"></canvas></div>
+<div class="panel"><h3>🥧 Reject Composition</h3><canvas id="pieChart"></canvas></div>
+</div>
+<div class="panel" style="margin-top:13px"><h3>Reject dibanding Finish Product</h3><div id="breakdown"></div></div>
+</section>
+
+<section id="input" class="page">
+<div class="header"><div><h1>Input Data Shift</h1><div class="sub">Jam menggunakan format 24 jam — tanpa AM / PM.</div></div></div>
+<div class="panel">
+<div class="form">
+<div class="field"><label>📅 Tanggal</label><input id="date" type="date"></div>
+<div class="field"><label>🔄 Shift</label><select id="shift"><option>Shift 1</option><option>Shift 2</option><option>Shift 3</option></select></div>
+<div class="field"><label>🕐 Jam</label><input id="hour" type="time"></div>
+<div class="field"><label>🏭 Bruto Produksi / Shift (pcs)</label><input id="bruto" type="number" min="0" value="0"></div>
+<div class="field"><label>✅ Finish Product / Shift (pcs)</label><input id="finish" type="number" min="0" value="0"></div>
+</div>
+<hr style="border:0;border-top:1px solid var(--line);margin:20px 0">
+<div class="form">
+<div class="field reject"><label>1. Cap jatuh di filler</label><input id="r1" type="number" min="0" value="0"></div>
+<div class="field reject"><label>2. Cap sobek</label><input id="r2" type="number" min="0" value="0"></div>
+<div class="field reject"><label>3. Forgen Body</label><input id="r3" type="number" min="0" value="0"></div>
+<div class="field reject"><label>4. Kotor botol</label><input id="r4" type="number" min="0" value="0"></div>
+<div class="field reject"><label>5. Afkir retak badan + Cap Shield</label><input id="r5" type="number" min="0" value="0"></div>
+<div class="field reject"><label>6. Afkir retak dasar + Cap Shield</label><input id="r6" type="number" min="0" value="0"></div>
+<div class="field reject"><label>7. Pecah packing + Cap Shield</label><input id="r7" type="number" min="0" value="0"></div>
+</div>
+<div class="calcgrid">
+<div class="calc">Bruto Produksi<b id="lpBruto">0</b></div>
+<div class="calc">Finish Product<b id="lpFinish">0</b></div>
+<div class="calc">Total Reject Air<b id="lpAir">0</b></div>
+<div class="calc">Total Reject Shield<b id="lpShield">0</b></div>
+<div class="calc">Total Reject<b id="lpTotal">0</b></div>
+<div class="calc">Reject ÷ Finish<b id="lpRate">0.00%</b></div>
+<div class="calc">Selisih Bruto-Finish<b id="lpDiff">0</b></div>
+<div class="calc">Good / Net Product<b id="lpGood">0</b></div>
+</div>
+<div class="note">📌 Perhitungan rasio reject menggunakan <b>Finish Product</b> sebagai pembagi: <b>Total Reject ÷ Finish Product × 100%</b>. Data dicatat berdasarkan tanggal, shift, dan jam.</div>
+<div class="actions"><button class="btn primary" onclick="save()">Simpan Data Shift</button><button class="btn soft" onclick="resetForm()">Reset</button></div>
+</div>
+</section>
+
+<section id="data" class="page">
+<div class="header"><div><h1>Data Shift</h1><div class="sub">Riwayat hasil produksi dan material losses.</div></div><button class="btn soft" onclick="exportCSV()">⬇ Export CSV</button></div>
+<div class="panel tablewrap"><table><thead><tr><th>Tanggal</th><th>Shift</th><th>Jam</th><th>Bruto</th><th>Finish</th><th>Cap jatuh</th><th>Cap sobek</th><th>Forgen</th><th>Kotor</th><th>Retak badan</th><th>Retak dasar</th><th>Pecah packing</th><th>Reject Air</th><th>Shield</th><th>Total Reject</th><th>Reject/Finish</th><th></th></tr></thead><tbody id="tbody"></tbody></table></div>
+</section>
+
+<section id="analysis" class="page">
+<div class="header"><div><h1>Analysis & Improvement</h1><div class="sub">Setiap jenis reject dibandingkan dengan Finish Product.</div></div></div>
+<div class="panel"><h3>Reject / Finish Product</h3><div id="analysisBars"></div></div>
+<div class="grid"><div class="panel"><h3>Trend Reject Rate / Shift</h3><canvas id="rateChart"></canvas></div><div class="panel"><h3>Ringkasan</h3><div id="summary"></div></div></div>
+</section>
+</main>
+
+<script>
+const N=['Cap jatuh di filler','Cap sobek','Forgen Body','Kotor botol','Afkir retak badan + Cap Shield','Afkir retak dasar + Cap Shield','Pecah packing + Cap Shield'];
+const $=id=>document.getElementById(id);
+let D=JSON.parse(localStorage.getItem('material_losses_v5')||'[]'),c1,c2,c3;
+$('date').value=new Date().toISOString().slice(0,10);$('hour').value=new Date().toTimeString().slice(0,5);
+
+function values(){return [1,2,3,4,5,6,7].map(i=>+$('r'+i).value||0)}
+function calc(){
+ let bruto=+$('bruto').value||0,finish=+$('finish').value||0,v=values();
+ let air=v.slice(0,4).reduce((a,b)=>a+b,0),shield=v.slice(4).reduce((a,b)=>a+b,0),total=air+shield,diff=Math.max(0,bruto-finish),rate=finish?total/finish*100:0;
+ $('lpBruto').textContent=bruto.toLocaleString('id-ID');$('lpFinish').textContent=finish.toLocaleString('id-ID');$('lpAir').textContent=air.toLocaleString('id-ID');$('lpShield').textContent=shield.toLocaleString('id-ID');$('lpTotal').textContent=total.toLocaleString('id-ID');$('lpRate').textContent=rate.toFixed(2)+'%';$('lpDiff').textContent=diff.toLocaleString('id-ID');$('lpGood').textContent=Math.max(0,finish-total).toLocaleString('id-ID');
+ return {bruto,finish,v,air,shield,total,rate,diff,good:Math.max(0,finish-total)}
+}
+document.querySelectorAll('#input input').forEach(x=>x.addEventListener('input',calc));
+function go(id,btn){document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));$(id).classList.add('active');document.querySelectorAll('.nav button').forEach(x=>x.classList.remove('active'));if(btn)btn.classList.add('active');if(id==='dashboard'||id==='analysis')render()}
+function save(){let x=calc();if(!x.bruto||!x.finish){alert('Isi Bruto Produksi dan Finish Product terlebih dahulu.');return}if(x.finish>x.bruto){if(!confirm('Finish Product lebih besar dari Bruto Produksi. Tetap simpan?'))return}D.push({id:Date.now(),date:$('date').value,shift:$('shift').value,hour:$('hour').value,bruto:x.bruto,finish:x.finish,v:x.v});localStorage.setItem('material_losses_v5',JSON.stringify(D));alert('Data shift berhasil disimpan.');resetForm();render();go('dashboard',document.querySelector('.nav button'))}
+function resetForm(){$('bruto').value=0;$('finish').value=0;for(let i=1;i<=7;i++)$('r'+i).value=0;calc();$('hour').value=new Date().toTimeString().slice(0,5)}
+function totals(){let s=[0,0,0,0,0,0,0],bruto=0,finish=0;D.forEach(d=>{bruto+=d.bruto;finish+=d.finish;d.v.forEach((x,i)=>s[i]+=x)});let air=s.slice(0,4).reduce((a,b)=>a+b,0),shield=s.slice(4).reduce((a,b)=>a+b,0);return{s,bruto,finish,air,shield,total:air+shield}}
+function render(){let t=totals();$('dBruto').textContent=t.bruto.toLocaleString('id-ID');$('dFinish').textContent=t.finish.toLocaleString('id-ID');$('dAir').textContent=t.air.toLocaleString('id-ID');$('dShield').textContent=t.shield.toLocaleString('id-ID');$('dTotal').textContent=t.total.toLocaleString('id-ID');$('dRate').textContent=(t.finish?t.total/t.finish*100:0).toFixed(2)+'%';drawCharts();breakdown(t.s,t.finish);table();analysis(t)}
+function breakdown(s,finish){let mx=Math.max(...s,1);$('breakdown').innerHTML=s.map((v,i)=>{let r=finish?v/finish*100:0;return`<div class="barrow"><div class="barlabel"><b>${N[i]}</b><span>${v.toLocaleString('id-ID')} pcs • ${r.toFixed(3)}%</span></div><div class="bar"><i style="width:${Math.min(100,v/mx*100)}%"></i></div></div>`}).join('')}
+function table(){$('tbody').innerHTML=D.slice().reverse().map(d=>{let a=d.v.slice(0,4).reduce((x,y)=>x+y,0),s=d.v.slice(4).reduce((x,y)=>x+y,0),t=a+s,r=d.finish?t/d.finish*100:0;return`<tr><td>${d.date}</td><td>${d.shift}</td><td>${d.hour}</td><td>${d.bruto}</td><td>${d.finish}</td>${d.v.map(x=>`<td>${x}</td>`).join('')}<td>${a}</td><td>${s}</td><td>${t}</td><td>${r.toFixed(3)}%</td><td><button class="btn danger" style="padding:5px 8px" onclick="del(${d.id})">🗑</button></td></tr>`}).join('')||'<tr><td colspan="17">Belum ada data.</td></tr>'}
+function del(id){if(confirm('Hapus data shift ini?')){D=D.filter(x=>x.id!==id);localStorage.setItem('material_losses_v5',JSON.stringify(D));render()}}
+function drawCharts(){if(c1)c1.destroy();if(c2)c2.destroy();if(c3)c3.destroy();let labels=D.map(d=>d.date+' • '+d.shift),reject=D.map(d=>d.v.reduce((a,b)=>a+b,0)),finish=D.map(d=>d.finish),rates=D.map(d=>d.finish?d.v.reduce((a,b)=>a+b,0)/d.finish*100:0);c1=new Chart($('shiftChart'),{type:'line',data:{labels,datasets:[{label:'Total Reject',data:reject,tension:.25}]},options:{responsive:true}});c2=new Chart($('pieChart'),{type:'doughnut',data:{labels:N,datasets:[{data:totals().s}]},options:{responsive:true}});c3=new Chart($('rateChart'),{type:'line',data:{labels,datasets:[{label:'Reject / Finish (%)',data:rates,tension:.25}]},options:{responsive:true}})}
+function analysis(t){let mx=Math.max(...t.s,1);$('analysisBars').innerHTML=t.s.map((v,i)=>`<div class="barrow"><div class="barlabel"><b>${N[i]}</b><span>${v.toLocaleString('id-ID')} pcs • ${t.finish?(v/t.finish*100).toFixed(3):'0.000'}%</span></div><div class="bar"><i style="width:${v/mx*100}%"></i></div></div>`).join('');$('summary').innerHTML=`<div class="calc">Bruto Produksi<b>${t.bruto.toLocaleString('id-ID')}</b></div><div class="calc">Finish Product<b>${t.finish.toLocaleString('id-ID')}</b></div><div class="calc">Reject Air<b>${t.air.toLocaleString('id-ID')}</b></div><div class="calc">Reject Shield<b>${t.shield.toLocaleString('id-ID')}</b></div><div class="calc">Total Reject<b>${t.total.toLocaleString('id-ID')}</b></div><div class="calc">Reject/Finish<b>${(t.finish?t.total/t.finish*100:0).toFixed(3)}%</b></div>`}
+function exportCSV(){let R=[['Tanggal','Shift','Jam','Bruto Produksi','Finish Product',...N,'Reject Air','Reject Cap Shield','Total Reject','Reject / Finish %']];D.forEach(d=>{let a=d.v.slice(0,4).reduce((x,y)=>x+y,0),s=d.v.slice(4).reduce((x,y)=>x+y,0),t=a+s;R.push([d.date,d.shift,d.hour,d.bruto,d.finish,...d.v,a,s,t,(d.finish?t/d.finish*100:0).toFixed(3)])});let q=R.map(r=>r.map(x=>`"${String(x).replaceAll('"','""')}"`).join(',')).join('\\n'),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([q],{type:'text/csv'}));a.download='material_losses_shift.csv';a.click()}
+render();calc();
+</script>
+</body></html>
